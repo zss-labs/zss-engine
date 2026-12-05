@@ -109,10 +109,19 @@ describe('shorthand cascade depth', () => {
     expect(getPropertyDepth('animation-range-start')).toBe(2);
   });
 
-  test('logical border radii sit under border-radius', () => {
-    expect(getPropertyDepth('border-radius')).toBe(0);
-    expect(getPropertyDepth('border-top-left-radius')).toBe(1);
-    expect(getPropertyDepth('border-start-start-radius')).toBe(1);
+  test('border radii and corner shapes sit under the corner shorthands', () => {
+    expect(getPropertyDepth('corner')).toBe(0);
+    expect(getPropertyDepth('border-radius')).toBe(1);
+    expect(getPropertyDepth('corner-shape')).toBe(1);
+    expect(getPropertyDepth('corner-top')).toBe(1);
+    expect(getPropertyDepth('corner-block-start')).toBe(1);
+    expect(getPropertyDepth('corner-top-left')).toBe(2);
+    expect(getPropertyDepth('corner-start-start')).toBe(2);
+    expect(getPropertyDepth('corner-top-shape')).toBe(2);
+    expect(getPropertyDepth('corner-block-start-shape')).toBe(2);
+    expect(getPropertyDepth('border-top-left-radius')).toBe(3);
+    expect(getPropertyDepth('border-start-start-radius')).toBe(3);
+    expect(getPropertyDepth('corner-top-left-shape')).toBe(3);
   });
 
   test('white-space and text-wrap are siblings sharing text-wrap-mode', () => {
