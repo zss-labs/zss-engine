@@ -14,11 +14,19 @@ describe('index exports', () => {
     expect(index.exceptionCamelCase).toBeDefined();
     expect(index.DIRECT_LONGHANDS).toBeDefined();
     expect(index.impliesCondition).toBeDefined();
+    expect(index.parseConditionalRange).toBeDefined();
     expect(index.getSpecificity).toBeDefined();
     expect(index.getPseudoElement).toBeDefined();
+    expect(index.findSameNameNesting).toBeDefined();
+    expect(index.findInvalidSelector).toBeDefined();
+    expect(index.MAX_SELECTOR_NESTING).toBeDefined();
+    expect(index.stripSelectorComments).toBeDefined();
     expect(index.canonicalProperty).toBeDefined();
     expect(index.counterpartOf).toBeDefined();
     expect(index.spellingOf).toBeDefined();
+    expect(index.sourcePackages).toBeDefined();
+    expect(index.resolveSourcePackage).toBeDefined();
+    expect(index.inSourcePackage).toBeDefined();
   });
 
   test('exported functions are callable', () => {
@@ -34,10 +42,18 @@ describe('index exports', () => {
     expect(Array.isArray(index.exceptionCamelCase)).toBe(true);
     expect(typeof index.DIRECT_LONGHANDS).toBe('object');
     expect(typeof index.impliesCondition).toBe('function');
+    expect(typeof index.parseConditionalRange).toBe('function');
     expect(typeof index.getSpecificity).toBe('function');
     expect(typeof index.getPseudoElement).toBe('function');
+    expect(typeof index.findSameNameNesting).toBe('function');
+    expect(typeof index.findInvalidSelector).toBe('function');
+    expect(typeof index.MAX_SELECTOR_NESTING).toBe('number');
+    expect(typeof index.stripSelectorComments).toBe('function');
     expect(typeof index.canonicalProperty).toBe('function');
     expect(typeof index.counterpartOf).toBe('function');
     expect(typeof index.spellingOf).toBe('function');
+    expect(typeof index.sourcePackages).toBe('function');
+    expect(typeof index.resolveSourcePackage).toBe('function');
+    expect(typeof index.inSourcePackage).toBe('function');
   });
 });
