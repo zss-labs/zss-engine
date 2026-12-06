@@ -1,5 +1,3 @@
-import { hexToColorName } from './hex-to-color-name.js';
-
 // For <time> -related types, a time unit is mandatory; appending px is not used
 const exception = [
   '-webkit-animation-delay',
@@ -72,25 +70,23 @@ export const exceptionCamelCase = exception.map((prop) =>
   prop.replace(/-([a-z])/g, (_, char) => char.toUpperCase()),
 );
 
-const convertHexToColorName = (value: string): string => {
-  if (/url\(|["']/i.test(value)) return value;
-
-  return value.replace(/#[0-9a-fA-F]{3,6}\b/g, (match) => {
-    return hexToColorName[match.toLowerCase()] || match;
-  });
-};
+export type ValueNormalizer = (
+  cssProp: string,
+  value: string,
+) => string | undefined;
 
 export const applyCssValue = (
   value: string | number,
   cssProp: string,
+  normalize?: ValueNormalizer,
 ): string => {
-  if (typeof value === 'number') {
-    return exception.includes(cssProp) || cssProp.startsWith('--')
-      ? value.toString()
-      : value + 'px';
-  }
-
-  return convertHexToColorName(value);
+  const raw =
+    typeof value === 'number'
+      ? exception.includes(cssProp) || cssProp.startsWith('--')
+        ? value.toString()
+        : value + 'px'
+      : value;
+  return normalize?.(cssProp, raw) ?? raw;
 };
 
 export const camelToKebabCase = (property: string) => {
