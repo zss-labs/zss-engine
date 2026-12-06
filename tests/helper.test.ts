@@ -78,12 +78,12 @@ describe('applyCssValue', () => {
     expect(applyCssValue(10, '--spacing')).toBe('10');
   });
 
-  test('converts hex codes to color names in string values', () => {
-    expect(applyCssValue('#f00', 'color')).toBe('red');
-    expect(applyCssValue('#0000ff', 'backgroundColor')).toBe('blue');
+  test('preserves hex codes without a value normalizer', () => {
+    expect(applyCssValue('#f00', 'color')).toBe('#f00');
+    expect(applyCssValue('#0000ff', 'backgroundColor')).toBe('#0000ff');
     expect(
       applyCssValue('linear-gradient(#fff, #000)', 'backgroundImage'),
-    ).toBe('linear-gradient(white, black)');
+    ).toBe('linear-gradient(#fff, #000)');
   });
 
   test('leaves string values without hex codes unchanged', () => {
