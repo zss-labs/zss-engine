@@ -1,8 +1,13 @@
 import { camelToKebabCase, applyCssValue, isAtRule } from './helper.js';
+import type { ValueNormalizer } from './helper.js';
 import type { Property } from '../types/css-property.js';
 import type { CSSProperties } from '../types/css-properties.js';
 
-const createKeyframes = (property: string, content: Property) => {
+const createKeyframes = (
+  property: string,
+  content: Property,
+  normalize?: ValueNormalizer,
+) => {
   let keyframesRules = `${property} {\n`;
   for (const key in content) {
     if (Object.prototype.hasOwnProperty.call(content, key)) {
@@ -13,7 +18,7 @@ const createKeyframes = (property: string, content: Property) => {
           const CSSProp = camelToKebabCase(prop);
           const value = (keyframeValue as Property)[prop];
           if (typeof value === 'string' || typeof value === 'number') {
-            const applyValue = applyCssValue(value, CSSProp);
+            const applyValue = applyCssValue(value, CSSProp, normalize);
             keyframesRules += `    ${CSSProp}: ${applyValue};\n`;
           }
         }
@@ -29,6 +34,7 @@ export function transpile(
   object: Record<string, CSSProperties>,
   base36Hash?: string,
   core?: string,
+  normalize?: ValueNormalizer,
 ) {
   let styleSheet = '';
   const mediaQueries: { media: string; css: string }[] = [];
@@ -80,6 +86,7 @@ export function transpile(
                 const applyValue = applyCssValue(
                   value[pseudoProp] as string | number,
                   CSSProp,
+                  normalize,
                 );
                 pseudoClassRule += rules(
                   indent + '  ',
@@ -92,7 +99,11 @@ export function transpile(
           nestedRules += `${indent}${className}${increaseKebabProperty} {\n${pseudoClassRule}${indent}}\n`;
         } else {
           const CSSProp = camelToKebabCase(property);
-          const applyValue = applyCssValue(value as string | number, CSSProp);
+          const applyValue = applyCssValue(
+            value as string | number,
+            CSSProp,
+            normalize,
+          );
           regularRules += rules(
             indent + '  ',
             { [property]: applyValue },
@@ -123,7 +134,7 @@ export function transpile(
 
         if (typeof value === 'string' || typeof value === 'number') {
           let CSSProp = camelToKebabCase(property);
-          const applyValue = applyCssValue(value, CSSProp);
+          const applyValue = applyCssValue(value, CSSProp, normalize);
           cssRule += `  ${CSSProp}: ${applyValue};\n`;
         } else if (!property.startsWith('@')) {
           const kebabPseudoSelector = camelToKebabCase(property);
@@ -150,7 +161,7 @@ export function transpile(
   for (const property in object) {
     if (property.startsWith('@keyframes')) {
       const keyframesContent = object[property];
-      styleSheet += createKeyframes(property, keyframesContent);
+      styleSheet += createKeyframes(property, keyframesContent, normalize);
     }
     const classSelectors = stringConverter(
       classNameApply(property),
