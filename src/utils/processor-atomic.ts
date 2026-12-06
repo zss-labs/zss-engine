@@ -1,5 +1,6 @@
 import type { CSSProperties } from '../index.js';
 import { camelToKebabCase, applyCssValue, isAtRule } from './helper.js';
+import type { ValueNormalizer } from './helper.js';
 import { transpileAtomic } from './transpile-atomic.js';
 import { genBase36Hash } from './hash.js';
 
@@ -30,11 +31,17 @@ function walkAtomicProps(
   flatProps: CSSProperties,
   atomicMap: Map<string, string>,
   atRules: string[],
+  normalize?: ValueNormalizer,
 ) {
   const resultQueue: Array<[string, string | number]> = [];
   for (const [key, style] of Object.entries(flatProps)) {
     if (isAtRule(key)) {
-      walkAtomicProps(style as CSSProperties, atomicMap, [...atRules, key]);
+      walkAtomicProps(
+        style as CSSProperties,
+        atomicMap,
+        [...atRules, key],
+        normalize,
+      );
       continue;
     }
 
@@ -43,7 +50,7 @@ function walkAtomicProps(
 
   for (const [property, value] of resultQueue) {
     const CSSProp = camelToKebabCase(property);
-    const normalizedValue = applyCssValue(value, CSSProp);
+    const normalizedValue = applyCssValue(value, CSSProp, normalize);
     let hashSource: Record<string, unknown> = { [property]: normalizedValue };
     for (let i = atRules.length - 1; i >= 0; i--) {
       hashSource = { [atRules[i]]: hashSource };
@@ -52,7 +59,13 @@ function walkAtomicProps(
 
     if (atomicMap.has(atomicHash)) continue;
 
-    let styleSheet = transpileAtomic(property, value, atomicHash);
+    let styleSheet = transpileAtomic(
+      property,
+      value,
+      atomicHash,
+      undefined,
+      normalize,
+    );
     for (let i = atRules.length - 1; i >= 0; i--) {
       styleSheet = `${atRules[i]} { ${styleSheet} }`;
     }
@@ -64,8 +77,14 @@ function processAtomicProps(
   flatProps: CSSProperties,
   atomicMap: Map<string, string>,
   parentAtRule?: string,
+  normalize?: ValueNormalizer,
 ) {
-  walkAtomicProps(flatProps, atomicMap, parentAtRule ? [parentAtRule] : []);
+  walkAtomicProps(
+    flatProps,
+    atomicMap,
+    parentAtRule ? [parentAtRule] : [],
+    normalize,
+  );
 }
 
 export { splitAtomicAndNested, processAtomicProps };
