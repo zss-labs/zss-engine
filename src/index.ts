@@ -13,6 +13,8 @@ export {
   isAtRule,
   exceptionCamelCase,
 } from './utils/helper.js';
+export type { ValueNormalizer } from './utils/helper.js';
+export { createEngine } from './utils/engine.js';
 export { DIRECT_LONGHANDS } from './utils/shorthand-graph.js';
 export {
   impliesCondition,
