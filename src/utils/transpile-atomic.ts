@@ -1,4 +1,5 @@
 import { applyCssValue, camelToKebabCase, isAtRule } from './helper.js';
+import type { ValueNormalizer } from './helper.js';
 import { getPropertyDepth } from './shorthand.js';
 
 function transpileAtomic(
@@ -6,10 +7,11 @@ function transpileAtomic(
   value: string | number,
   hash: string,
   pseudo?: string,
+  normalize?: ValueNormalizer,
 ): string {
   if (typeof value === 'string' || typeof value === 'number') {
     const CSSProp = camelToKebabCase(property);
-    const applyValue = applyCssValue(value, CSSProp);
+    const applyValue = applyCssValue(value, CSSProp, normalize);
     let selector = `.${hash}` + ':not(#\\#)'.repeat(getPropertyDepth(CSSProp));
 
     if (pseudo) {
