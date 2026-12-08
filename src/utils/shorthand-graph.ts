@@ -88,6 +88,7 @@ export const DIRECT_LONGHANDS: Readonly<Record<string, readonly string[]>> = {
     'border-right',
     'border-block',
     'border-inline',
+    'border-image',
   ],
   'border-top': ['border-top-width', 'border-top-style', 'border-top-color'],
   'border-bottom': [
