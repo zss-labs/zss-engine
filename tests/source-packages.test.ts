@@ -147,7 +147,7 @@ describe('source packages', () => {
     );
   });
 
-  test('reads the typedcss condition as well', () => {
+  test('ignores the typedcss condition', () => {
     write(path.join(root, 'package.json'), { dependencies: { pkg: '*' } });
     const base = path.join(root, 'node_modules/pkg');
     write(path.join(base, 'package.json'), {
@@ -156,13 +156,6 @@ describe('source packages', () => {
         './*': { typedcss: './src/*.ts' },
       },
     });
-    const packages = sourcePackages(root);
-    expect(packages[0].sourceDirs).toEqual([path.join(base, 'src')]);
-    expect(resolveSourcePackage(packages, 'pkg')).toBe(
-      path.join(base, 'src/index.ts'),
-    );
-    expect(resolveSourcePackage(packages, 'pkg/item')).toBe(
-      path.join(base, 'src/item.ts'),
-    );
+    expect(sourcePackages(root)).toEqual([]);
   });
 });
