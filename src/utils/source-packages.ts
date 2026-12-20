@@ -24,15 +24,10 @@ const subpathMap = (exports: unknown) =>
     ? exports
     : null;
 
-const SOURCE_CONDITIONS = ['plumeria', 'typedcss'];
-
 const sourceTarget = (entry: unknown): string | null => {
   if (!isObject(entry)) return null;
-  for (const condition of SOURCE_CONDITIONS) {
-    const target = entry[condition];
-    if (typeof target === 'string') return target;
-  }
-  return null;
+  const target = entry.plumeria;
+  return typeof target === 'string' ? target : null;
 };
 
 const sourceDirsOf = (dir: string, exports: unknown): string[] => {
